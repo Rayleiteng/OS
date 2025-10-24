@@ -9286,11 +9286,11 @@ swtch:
 801048bf:	c3                   	ret
 
 801048c0 <fetchint>:
-// library system call function. The saved user %esp points
 // to a saved program counter, and then the first argument.
 
 // Fetch the int at addr from the current process.
-int fetchint(uint addr, int *ip)
+int
+fetchint(uint addr, int *ip)
 {
 801048c0:	55                   	push   %ebp
 801048c1:	89 e5                	mov    %esp,%ebp
@@ -9300,7 +9300,7 @@ int fetchint(uint addr, int *ip)
   struct proc *curproc = myproc();
 801048ca:	e8 91 f0 ff ff       	call   80103960 <myproc>
 
-  if (addr >= curproc->sz || addr + 4 > curproc->sz)
+  if(addr >= curproc->sz || addr+4 > curproc->sz)
 801048cf:	8b 00                	mov    (%eax),%eax
 801048d1:	39 c3                	cmp    %eax,%ebx
 801048d3:	73 1b                	jae    801048f0 <fetchint+0x30>
@@ -9308,7 +9308,7 @@ int fetchint(uint addr, int *ip)
 801048d8:	39 d0                	cmp    %edx,%eax
 801048da:	72 14                	jb     801048f0 <fetchint+0x30>
     return -1;
-  *ip = *(int *)(addr);
+  *ip = *(int*)(addr);
 801048dc:	8b 45 0c             	mov    0xc(%ebp),%eax
 801048df:	8b 13                	mov    (%ebx),%edx
 801048e1:	89 10                	mov    %edx,(%eax)
@@ -9327,11 +9327,11 @@ int fetchint(uint addr, int *ip)
 801048ff:	90                   	nop
 
 80104900 <fetchstr>:
-
 // Fetch the nul-terminated string at addr from the current process.
 // Doesn't actually copy the string - just sets *pp to point at it.
 // Returns length of string, not including nul.
-int fetchstr(uint addr, char **pp)
+int
+fetchstr(uint addr, char **pp)
 {
 80104900:	55                   	push   %ebp
 80104901:	89 e5                	mov    %esp,%ebp
@@ -9342,16 +9342,16 @@ int fetchstr(uint addr, char **pp)
   struct proc *curproc = myproc();
 8010490a:	e8 51 f0 ff ff       	call   80103960 <myproc>
 
-  if (addr >= curproc->sz)
+  if(addr >= curproc->sz)
 8010490f:	3b 18                	cmp    (%eax),%ebx
 80104911:	73 2d                	jae    80104940 <fetchstr+0x40>
     return -1;
-  *pp = (char *)addr;
+  *pp = (char*)addr;
 80104913:	8b 55 0c             	mov    0xc(%ebp),%edx
 80104916:	89 1a                	mov    %ebx,(%edx)
-  ep = (char *)curproc->sz;
+  ep = (char*)curproc->sz;
 80104918:	8b 10                	mov    (%eax),%edx
-  for (s = *pp; s < ep; s++)
+  for(s = *pp; s < ep; s++){
 8010491a:	39 d3                	cmp    %edx,%ebx
 8010491c:	73 22                	jae    80104940 <fetchstr+0x40>
 8010491e:	89 d8                	mov    %ebx,%eax
@@ -9360,8 +9360,7 @@ int fetchstr(uint addr, char **pp)
 80104928:	83 c0 01             	add    $0x1,%eax
 8010492b:	39 d0                	cmp    %edx,%eax
 8010492d:	73 11                	jae    80104940 <fetchstr+0x40>
-  {
-    if (*s == 0)
+    if(*s == 0)
 8010492f:	80 38 00             	cmpb   $0x0,(%eax)
 80104932:	75 f4                	jne    80104928 <fetchstr+0x28>
       return s - *pp;
@@ -9384,13 +9383,14 @@ int fetchstr(uint addr, char **pp)
 80104950 <argint>:
 
 // Fetch the nth 32-bit system call argument.
-int argint(int n, int *ip)
+int
+argint(int n, int *ip)
 {
 80104950:	55                   	push   %ebp
 80104951:	89 e5                	mov    %esp,%ebp
 80104953:	56                   	push   %esi
 80104954:	53                   	push   %ebx
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 80104955:	e8 06 f0 ff ff       	call   80103960 <myproc>
 8010495a:	8b 55 08             	mov    0x8(%ebp),%edx
 8010495d:	8b 40 18             	mov    0x18(%eax),%eax
@@ -9398,16 +9398,16 @@ int argint(int n, int *ip)
 80104963:	8d 1c 90             	lea    (%eax,%edx,4),%ebx
   struct proc *curproc = myproc();
 80104966:	e8 f5 ef ff ff       	call   80103960 <myproc>
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 8010496b:	8d 73 04             	lea    0x4(%ebx),%esi
-  if (addr >= curproc->sz || addr + 4 > curproc->sz)
+  if(addr >= curproc->sz || addr+4 > curproc->sz)
 8010496e:	8b 00                	mov    (%eax),%eax
 80104970:	39 c6                	cmp    %eax,%esi
 80104972:	73 1c                	jae    80104990 <argint+0x40>
 80104974:	8d 53 08             	lea    0x8(%ebx),%edx
 80104977:	39 d0                	cmp    %edx,%eax
 80104979:	72 15                	jb     80104990 <argint+0x40>
-  *ip = *(int *)(addr);
+  *ip = *(int*)(addr);
 8010497b:	8b 45 0c             	mov    0xc(%ebp),%eax
 8010497e:	8b 53 04             	mov    0x4(%ebx),%edx
 80104981:	89 10                	mov    %edx,(%eax)
@@ -9421,18 +9421,18 @@ int argint(int n, int *ip)
 80104989:	8d b4 26 00 00 00 00 	lea    0x0(%esi,%eiz,1),%esi
     return -1;
 80104990:	b8 ff ff ff ff       	mov    $0xffffffff,%eax
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 80104995:	eb ee                	jmp    80104985 <argint+0x35>
 80104997:	2e 8d b4 26 00 00 00 	lea    %cs:0x0(%esi,%eiz,1),%esi
 8010499e:	00 
 8010499f:	90                   	nop
 
 801049a0 <argptr>:
-
 // Fetch the nth word-sized system call argument as a pointer
 // to a block of memory of size bytes.  Check that the pointer
 // lies within the process address space.
-int argptr(int n, char **pp, int size)
+int
+argptr(int n, char **pp, int size)
 {
 801049a0:	55                   	push   %ebp
 801049a1:	89 e5                	mov    %esp,%ebp
@@ -9444,7 +9444,7 @@ int argptr(int n, char **pp, int size)
   struct proc *curproc = myproc();
 801049a9:	e8 b2 ef ff ff       	call   80103960 <myproc>
 801049ae:	89 c6                	mov    %eax,%esi
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 801049b0:	e8 ab ef ff ff       	call   80103960 <myproc>
 801049b5:	8b 55 08             	mov    0x8(%ebp),%edx
 801049b8:	8b 40 18             	mov    0x18(%eax),%eax
@@ -9452,23 +9452,23 @@ int argptr(int n, char **pp, int size)
 801049be:	8d 1c 90             	lea    (%eax,%edx,4),%ebx
   struct proc *curproc = myproc();
 801049c1:	e8 9a ef ff ff       	call   80103960 <myproc>
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 801049c6:	8d 7b 04             	lea    0x4(%ebx),%edi
-  if (addr >= curproc->sz || addr + 4 > curproc->sz)
+  if(addr >= curproc->sz || addr+4 > curproc->sz)
 801049c9:	8b 00                	mov    (%eax),%eax
 801049cb:	39 c7                	cmp    %eax,%edi
 801049cd:	73 31                	jae    80104a00 <argptr+0x60>
 801049cf:	8d 4b 08             	lea    0x8(%ebx),%ecx
 801049d2:	39 c8                	cmp    %ecx,%eax
 801049d4:	72 2a                	jb     80104a00 <argptr+0x60>
-
-  if (argint(n, &i) < 0)
+ 
+  if(argint(n, &i) < 0)
     return -1;
-  if (size < 0 || (uint)i >= curproc->sz || (uint)i + size > curproc->sz)
+  if(size < 0 || (uint)i >= curproc->sz || (uint)i+size > curproc->sz)
 801049d6:	8b 55 10             	mov    0x10(%ebp),%edx
-  *ip = *(int *)(addr);
+  *ip = *(int*)(addr);
 801049d9:	8b 43 04             	mov    0x4(%ebx),%eax
-  if (size < 0 || (uint)i >= curproc->sz || (uint)i + size > curproc->sz)
+  if(size < 0 || (uint)i >= curproc->sz || (uint)i+size > curproc->sz)
 801049dc:	85 d2                	test   %edx,%edx
 801049de:	78 20                	js     80104a00 <argptr+0x60>
 801049e0:	8b 16                	mov    (%esi),%edx
@@ -9479,7 +9479,7 @@ int argptr(int n, char **pp, int size)
 801049eb:	39 da                	cmp    %ebx,%edx
 801049ed:	72 11                	jb     80104a00 <argptr+0x60>
     return -1;
-  *pp = (char *)i;
+  *pp = (char*)i;
 801049ef:	8b 55 0c             	mov    0xc(%ebp),%edx
 801049f2:	89 02                	mov    %eax,(%edx)
   return 0;
@@ -9500,17 +9500,17 @@ int argptr(int n, char **pp, int size)
 80104a0f:	90                   	nop
 
 80104a10 <argstr>:
-// Fetch the nth word-sized system call argument as a string pointer.
 // Check that the pointer is valid and the string is nul-terminated.
 // (There is no shared writable memory, so the string can't change
 // between this check and being used by the kernel.)
-int argstr(int n, char **pp)
+int
+argstr(int n, char **pp)
 {
 80104a10:	55                   	push   %ebp
 80104a11:	89 e5                	mov    %esp,%ebp
 80104a13:	56                   	push   %esi
 80104a14:	53                   	push   %ebx
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 80104a15:	e8 46 ef ff ff       	call   80103960 <myproc>
 80104a1a:	8b 55 08             	mov    0x8(%ebp),%edx
 80104a1d:	8b 40 18             	mov    0x18(%eax),%eax
@@ -9518,28 +9518,28 @@ int argstr(int n, char **pp)
 80104a23:	8d 1c 90             	lea    (%eax,%edx,4),%ebx
   struct proc *curproc = myproc();
 80104a26:	e8 35 ef ff ff       	call   80103960 <myproc>
-  return fetchint((myproc()->tf->esp) + 4 + 4 * n, ip);
+  return fetchint((myproc()->tf->esp) + 4 + 4*n, ip);
 80104a2b:	8d 73 04             	lea    0x4(%ebx),%esi
-  if (addr >= curproc->sz || addr + 4 > curproc->sz)
+  if(addr >= curproc->sz || addr+4 > curproc->sz)
 80104a2e:	8b 00                	mov    (%eax),%eax
 80104a30:	39 c6                	cmp    %eax,%esi
 80104a32:	73 44                	jae    80104a78 <argstr+0x68>
 80104a34:	8d 53 08             	lea    0x8(%ebx),%edx
 80104a37:	39 d0                	cmp    %edx,%eax
 80104a39:	72 3d                	jb     80104a78 <argstr+0x68>
-  *ip = *(int *)(addr);
+  *ip = *(int*)(addr);
 80104a3b:	8b 5b 04             	mov    0x4(%ebx),%ebx
   struct proc *curproc = myproc();
 80104a3e:	e8 1d ef ff ff       	call   80103960 <myproc>
-  if (addr >= curproc->sz)
+  if(addr >= curproc->sz)
 80104a43:	3b 18                	cmp    (%eax),%ebx
 80104a45:	73 31                	jae    80104a78 <argstr+0x68>
-  *pp = (char *)addr;
+  *pp = (char*)addr;
 80104a47:	8b 55 0c             	mov    0xc(%ebp),%edx
 80104a4a:	89 1a                	mov    %ebx,(%edx)
-  ep = (char *)curproc->sz;
+  ep = (char*)curproc->sz;
 80104a4c:	8b 10                	mov    (%eax),%edx
-  for (s = *pp; s < ep; s++)
+  for(s = *pp; s < ep; s++){
 80104a4e:	39 d3                	cmp    %edx,%ebx
 80104a50:	73 26                	jae    80104a78 <argstr+0x68>
 80104a52:	89 d8                	mov    %ebx,%eax
@@ -9550,13 +9550,13 @@ int argstr(int n, char **pp)
 80104a60:	83 c0 01             	add    $0x1,%eax
 80104a63:	39 d0                	cmp    %edx,%eax
 80104a65:	73 11                	jae    80104a78 <argstr+0x68>
-    if (*s == 0)
+    if(*s == 0)
 80104a67:	80 38 00             	cmpb   $0x0,(%eax)
 80104a6a:	75 f4                	jne    80104a60 <argstr+0x50>
       return s - *pp;
 80104a6c:	29 d8                	sub    %ebx,%eax
   int addr;
-  if (argint(n, &addr) < 0)
+  if(argint(n, &addr) < 0)
     return -1;
   return fetchstr(addr, pp);
 }
@@ -9577,11 +9577,11 @@ int argstr(int n, char **pp)
 80104a89:	8d b4 26 00 00 00 00 	lea    0x0(%esi,%eiz,1),%esi
 
 80104a90 <syscall>:
-    [SYS_close] sys_close,
-    [SYS_getreadcount] sys_getreadcount,
+[SYS_getreadcount] sys_getreadcount,
 };
 
-void syscall(void)
+void
+syscall(void)
 {
 80104a90:	55                   	push   %ebp
 80104a91:	89 e5                	mov    %esp,%ebp
@@ -9595,20 +9595,19 @@ void syscall(void)
   num = curproc->tf->eax;
 80104a9e:	8b 40 18             	mov    0x18(%eax),%eax
 80104aa1:	8b 40 1c             	mov    0x1c(%eax),%eax
-  if (num > 0 && num < NELEM(syscalls) && syscalls[num])
+  if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
 80104aa4:	8d 50 ff             	lea    -0x1(%eax),%edx
 80104aa7:	83 fa 15             	cmp    $0x15,%edx
 80104aaa:	77 24                	ja     80104ad0 <syscall+0x40>
 80104aac:	8b 14 85 80 7a 10 80 	mov    -0x7fef8580(,%eax,4),%edx
 80104ab3:	85 d2                	test   %edx,%edx
 80104ab5:	74 19                	je     80104ad0 <syscall+0x40>
-  {
     curproc->tf->eax = syscalls[num]();
 80104ab7:	ff d2                	call   *%edx
 80104ab9:	89 c2                	mov    %eax,%edx
 80104abb:	8b 43 18             	mov    0x18(%ebx),%eax
 80104abe:	89 50 1c             	mov    %edx,0x1c(%eax)
-  {
+  } else {
     cprintf("%d %s: unknown sys call %d\n",
             curproc->pid, curproc->name, num);
     curproc->tf->eax = -1;
